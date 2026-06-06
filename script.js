@@ -1,3 +1,49 @@
+// Translation functionality
+let currentLanguage = localStorage.getItem('selectedLanguage') || 'en';
+
+function setLanguage(langCode) {
+    if (!translations[langCode]) {
+        console.error('Language not found:', langCode);
+        return;
+    }
+
+    currentLanguage = langCode;
+    localStorage.setItem('selectedLanguage', langCode);
+    document.documentElement.lang = langCode;
+
+    // Update all elements with data-i18n attribute
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+        const key = element.getAttribute('data-i18n');
+        const translation = getNestedTranslation(translations[langCode], key);
+
+        if (translation) {
+            element.textContent = translation;
+        }
+    });
+}
+
+function getNestedTranslation(obj, path) {
+    return path.split('.').reduce((current, key) => current && current[key], obj);
+}
+
+// Initialize language on page load
+document.addEventListener('DOMContentLoaded', () => {
+    const languageSelect = document.getElementById('languageSelect');
+
+    if (languageSelect) {
+        // Set initial value
+        languageSelect.value = currentLanguage;
+
+        // Apply saved language
+        setLanguage(currentLanguage);
+
+        // Listen for changes
+        languageSelect.addEventListener('change', (e) => {
+            setLanguage(e.target.value);
+        });
+    }
+});
+
 // Smooth scrolling for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
