@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        select {
+            padding: 10px;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        #debug {
+            background: #f0f0f0;
+            padding: 10px;
+            margin-top: 20px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Translation Debug Test</h1>
+
+    <div class="test-section">
+        <h2>Language Selector</h2>
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="fi">Suomi</option>
+            <option value="ru">Русский</option>
+            <option value="es">Español</option>
+        </select>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Translations</h2>
+        <p data-i18n="hero.title">Default Hero Title</p>
+        <p data-i18n="features.title">Default Features Title</p>
+        <p data-i18n="nav.features">Default Nav Features</p>
+    </div>
+
+    <div id="debug">Debug output will appear here...</div>
+
+    <script src="translations.js"></script>
+    <script>
+        console.log('Translations loaded:', typeof translations);
+        console.log('Available languages:', Object.keys(translations));
+
+        const debugDiv = document.getElementById('debug');
+
+        function updateDebug(message) {
+            debugDiv.textContent += message + '\n';
+            console.log(message);
+        }
+
+        function getNestedTranslation(obj, path) {
+            return path.split('.').reduce((current, key) => current && current[key], obj);
+        }
+
+        function setLanguage(langCode) {
+            updateDebug(`\n=== Setting language to: ${langCode} ===`);
+
+            if (!translations[langCode]) {
+                updateDebug('ERROR: Language not found!');
+                return;
+            }
+
+            updateDebug('Language data found');
+
+            // Update all elements with data-i18n attribute
+            const elements = document.querySelectorAll('[data-i18n]');
+            updateDebug(`Found ${elements.length} elements to translate`);
+
+            elements.forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const translation = getNestedTranslation(translations[langCode], key);
+
+                updateDebug(`  ${key} => ${translation}`);
+
+                if (translation) {
+                    element.textContent = translation;
+                }
+            });
+        }
+
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            debugDiv.textContent = ''; // Clear debug
+            setLanguage(e.target.value);
+        });
+
+        // Initial test
+        updateDebug('Page loaded. Testing English translation:');
+        setLanguage('en');
+    </script>
+</body>
+</html>

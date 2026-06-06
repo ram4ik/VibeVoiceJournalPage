@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Translation Check</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 2px solid #333; }
+        .pass { background: #d4edda; }
+        .fail { background: #f8d7da; }
+        pre { background: #f0f0f0; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Translation System Check</h1>
+    <div id="results"></div>
+
+    <script src="translations.js"></script>
+    <script>
+        const resultsDiv = document.getElementById('results');
+
+        function addResult(title, passed, details) {
+            const section = document.createElement('div');
+            section.className = 'section ' + (passed ? 'pass' : 'fail');
+            section.innerHTML = `
+                <h2>${passed ? '✓' : '✗'} ${title}</h2>
+                <pre>${details}</pre>
+            `;
+            resultsDiv.appendChild(section);
+        }
+
+        // Test 1: Translations object exists
+        const test1 = typeof translations !== 'undefined';
+        addResult('Translations object loaded', test1,
+            test1 ? 'Object found' : 'Object NOT found');
+
+        // Test 2: Check languages
+        if (test1) {
+            const langs = Object.keys(translations);
+            addResult('Languages available', langs.length > 0,
+                `Found ${langs.length} languages:\n${langs.join(', ')}`);
+
+            // Test 3: Check structure
+            const enTitle = translations.en?.hero?.title;
+            addResult('English hero.title accessible', !!enTitle,
+                enTitle || 'Not found');
+
+            // Test 4: Check a few translations
+            const tests = [
+                { lang: 'fi', key: 'hero.title', expected: 'Puhu mielesi,' },
+                { lang: 'ru', key: 'hero.title', expected: 'Говорите свободно,' },
+                { lang: 'es', key: 'nav.features', expected: 'Características' }
+            ];
+
+            tests.forEach(test => {
+                const value = translations[test.lang]?.[test.key.split('.')[0]]?.[test.key.split('.')[1]];
+                const passed = value === test.expected;
+                addResult(`${test.lang}: ${test.key}`, passed,
+                    `Expected: "${test.expected}"\nGot: "${value}"`);
+            });
+        }
+
+        // Test navigation function
+        function getNestedTranslation(obj, path) {
+            return path.split('.').reduce((current, key) => current && current[key], obj);
+        }
+
+        const navTest = getNestedTranslation(translations.en, 'nav.features');
+        addResult('Nested navigation works', navTest === 'Features',
+            `nav.features = "${navTest}"`);
+
+        // Test all keys exist
+        const requiredKeys = [
+            'nav.features',
+            'nav.howItWorks',
+            'nav.download',
+            'hero.title',
+            'hero.titleGradient',
+            'hero.subtitle',
+            'hero.freeText',
+            'features.title'
+        ];
+
+        let allKeysExist = true;
+        let keyResults = [];
+        requiredKeys.forEach(key => {
+            const val = getNestedTranslation(translations.en, key);
+            if (!val) {
+                allKeysExist = false;
+                keyResults.push(`MISSING: ${key}`);
+            } else {
+                keyResults.push(`✓ ${key}`);
+            }
+        });
+
+        addResult('All required keys present', allKeysExist,
+            keyResults.join('\n'));
+
+    </script>
+</body>
+</html>

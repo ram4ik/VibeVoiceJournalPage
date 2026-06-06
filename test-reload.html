@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Force Reload Test</title>
+    <script>
+        // Force reload without cache
+        if (window.location.hash !== '#reloaded') {
+            window.location.hash = '#reloaded';
+            window.location.reload(true);
+        }
+    </script>
+</head>
+<body>
+    <h1>Redirecting to main page...</h1>
+    <script>
+        setTimeout(() => {
+            window.location.href = 'index.html#reloaded';
+        }, 1000);
+    </script>
+</body>
+</html>
